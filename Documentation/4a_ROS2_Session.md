@@ -1,5 +1,58 @@
 # Session 2 · ROS 2
 
+## From RoboDK to ROS 2 / MoveIt 2
+
+### From the previous session to today
+
+- **Previous session: Python sockets + RoboDK**
+  - Create a social gesture using TCP poses and robot configurations.
+  - Observe joint limits and possible singularities during motion.
+- **Today: ROS 2 + MoveIt 2**
+  - Describe a gesture as a sequence of poses.
+  - Communicate the gesture through ROS 2 and visualize the robot in RViz.
+  - Introduce a modular ecosystem with greater potential for motion planning.
+
+![](./Images/ROS2Activity/moveit2.png)
+
+### What does each part do?
+
+- **ROS 2:** connects robot software components.
+  - In this lab, a student publishes a motion name; a robot-side service runs the sequence.
+- **MoveIt 2:** provides tools for robot motion.
+  - Forward and inverse kinematics, motion planning and collision checking.
+  - Robot motion visualization in **RViz**.
+
+![](./Images/ROS2Activity/init_pose.png)
+
+### From a target to a motion
+
+- **Inverse kinematics (IK):** which joint configuration reaches the target TCP pose?
+- **Motion planning:** how can the robot get from its current configuration to the goal?
+
+**Planning inputs:**
+
+- Current joint configuration and target pose or joint angles.
+- Robot model and joint limits.
+- Optional obstacles and motion constraints.
+
+**A planner can:**
+
+1. Find a suitable goal configuration and search for a path.
+2. Check the path against the configured model and obstacles.
+3. Generate a timed joint trajectory for execution.
+
+> A planned path is not necessarily a straight Cartesian line. Results depend
+> on the accuracy of the robot model and the configured environment.
+
+### From equations to robot motion
+
+**Forward kinematics → Inverse kinematics → Jacobian → Trajectories → MoveIt 2 → Robot**
+
+- First, inspect the motion using **fake hardware and RViz**.
+- Then, with the instructor, test the gesture on the **real UR5e**.
+- This lab uses IK and timed joint trajectories; do not assume every trajectory
+  has been planned or collision-checked by MoveIt 2.
+
 Use the [ROS 2 setup guide](Files/References/UR5e_ROS2_Setup.md) to prepare the
 environment. Complete the [local fake-hardware simulation](1_Project_Presentation.md#session-2---ubuntu-2204-vs-code-and-ros-2-humble)
 before working with both PCs in the [classroom](2_UR5e_Classroom_Architecture.md).
@@ -7,7 +60,7 @@ before working with both PCs in the [classroom](2_UR5e_Classroom_Architecture.md
 ## Define your social movement
 
 Copy `handshake.yaml` from [the example motions](../src/social_robot_behaviors/motions/)
-to `src/social_robot_behaviors/motions/<motion_name>.yaml`. Use a lowercase name
+and paste it with a new name to `src/social_robot_behaviors/motions/<motion_name>.yaml`. Use a lowercase name
 without spaces. ROS 2 looks up the filename using the requested motion name,
 without the `.yaml` extension.
 
@@ -42,9 +95,7 @@ steps:
 - `seed_from_joint_states: true` uses the current joint state as the starting point for inverse kinematics. When supplying `seed_joints`, give six joint angles in degrees.
 
 Add the intermediate and final poses under `steps`. Keep the start and end
-configurations safe and verify each step in simulation. Follow the local
-simulation guide to make the YAML available in your local install space. In the
-lab, copy it into the Teacher's install space using step 2 below.
+configurations safe.
 
 ## 1. Configure ROS 2 multicast
 
@@ -103,18 +154,10 @@ export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 
 ## 2. Send `<motion_name>.yaml` to the Teacher PC
 
-On the Student PC, open:
+On the Student PC, open new terminal and execute
 
 ```bash
-nano ~/UR5e_social_robotics/Documentation/Files/Send_motion/send_social_motion.py
-```
-
-The default parameters are prepared for the laboratory. Check `PROFESSOR_IP`, `PROFESSOR_USER`, `LOCAL_FOLDER` and `REMOTE_FOLDER` before running it. `REMOTE_FOLDER` must point to the Teacher `install/social_robot_behaviors/share/social_robot_behaviors/motions/` directory.
-
-Run the copy tool:
-
-```bash
-cd ~/UR5e_social_robotics/Documentation/Files/Send_motion
+cd ~/Desktop/UR5e_social_robotics/Documentation/Files/Send_motion
 python3 send_social_motion.py
 ```
 

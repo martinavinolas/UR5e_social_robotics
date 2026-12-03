@@ -10,9 +10,9 @@ common:
   print_joints: true
 
 steps:
-  - name: init
-    target_xyz: [-11.6, -346, 557]
-    target_rpy: [85.67, -2.5, 0]
+  - name: home_start
+    target_xyz: [0, -400, 500]
+    target_rpy: [90.0, 0.0, 0.0]
     seed_from_joint_states: false
     seed_joints: [-60, -60, -100, 170, -60, 0]
     duration: 4.0
